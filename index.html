@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuessMaster!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #a7b7ff 0%, #ffc0d9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 2.5rem;
+            border-radius: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease-in-out;
+        }
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        input[type="number"] {
+            border: 2px solid #e5e7eb;
+            border-radius: 1.25rem;
+            padding: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 1.5rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        input[type="number"]:focus {
+            border-color: #4f46e5;
+        }
+        .button {
+            background-color: #4f46e5;
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 1.25rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: inline-block;
+            border: none;
+        }
+        .button:hover {
+            background-color: #4338ca;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .button:active {
+            transform: scale(0.98);
+        }
+        .message-box {
+            background-color: #f3f4f6;
+            color: #4b5563;
+            padding: 1.5rem;
+            border-radius: 1.25rem;
+            font-size: 1.25rem;
+            min-height: 5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2rem;
+            font-weight: 500;
+            transition: background-color 0.5s ease;
+        }
+        .attempts-counter {
+            background-color: #e2e8f0;
+            color: #475569;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            display: inline-block;
+        }
+        #resetButton {
+            background-color: #ef4444;
+        }
+        #resetButton:hover {
+            background-color: #dc2626;
+        }
+        /* New styles for attractive text */
+        .title-text {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .message-text {
+            font-weight: 700;
+            color: #1f2937;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Game Page -->
+<div id="gamePage" class="container">
+    <h1 class="text-5xl font-extrabold text-gray-900 mb-2 title-text">GuessMaster!</h1>
+    <p class="text-lg text-gray-600 mb-6">I'm thinking of a number between 1 and 100.</p>
+    
+    <div class="mb-6">
+        <label for="guessInput" class="sr-only">Enter your guess:</label>
+        <input type="number" id="guessInput" placeholder="Enter your guess" class="w-full px-4 py-3 rounded-xl shadow-inner border border-gray-300 focus:border-blue-500 transition duration-200 text-2xl" min="1" max="100">
+    </div>
+
+    <button id="guessButton" class="button w-full mb-4">Guess</button>
+    <button id="resetButton" class="button w-full" style="display: none;">Play Again</button>
+
+    <div id="attempts" class="attempts-counter">Attempts: 0</div>
+
+    <div class="message-box">
+        <p id="message" class="message-text">Start by entering a number and clicking "Guess".</p>
+    </div>
+</div>
+
+<script>
+    const guessInput = document.getElementById('guessInput');
+    const guessButton = document.getElementById('guessButton');
+    const resetButton = document.getElementById('resetButton');
+    const message = document.getElementById('message');
+    const attemptsDisplay = document.getElementById('attempts');
+
+    let randomNumber;
+    let attempts;
+
+    // Function to start a new game
+    function newGame() {
+        randomNumber = Math.floor(Math.random() * 100) + 1;
+        attempts = 0;
+        message.textContent = "Start by entering a number and clicking 'Guess'.";
+        attemptsDisplay.textContent = "Attempts: 0";
+        guessInput.value = '';
+        guessInput.disabled = false;
+        guessButton.style.display = 'inline-block';
+        resetButton.style.display = 'none';
+        guessInput.focus();
+    }
+
+    // Function to handle a guess
+    function checkGuess() {
+        const userGuess = guessInput.value.trim();
+
+        if (userGuess === '' || isNaN(Number(userGuess)) || Number(userGuess) < 1 || Number(userGuess) > 100) {
+            message.textContent = "Please enter a valid number between 1 and 100.";
+            return;
+        }
+
+        const numberGuess = Number(userGuess);
+        attempts++;
+        attemptsDisplay.textContent = `Attempts: ${attempts}`;
+
+        if (numberGuess === randomNumber) {
+            message.textContent = `You got it! The number was ${randomNumber}. It took you ${attempts} attempts.`;
+            guessInput.disabled = true;
+            guessButton.style.display = 'none';
+            resetButton.style.display = 'inline-block';
+        } else if (numberGuess > randomNumber) {
+            message.textContent = "Too high! Try again.";
+        } else {
+            message.textContent = "Too low! Try again.";
+        }
+        guessInput.value = '';
+        guessInput.focus();
+    }
+
+    // Event listeners for game logic
+    guessButton.addEventListener('click', checkGuess);
+    resetButton.addEventListener('click', newGame);
+    guessInput.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            checkGuess();
+        }
+    });
+
+    // Start the game when the page loads
+    window.onload = newGame;
+</script>
+
+</body>
+</html>
